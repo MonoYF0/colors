@@ -1,23 +1,29 @@
 import React, { useState, useEffect } from "react";
-import {
-  Copy,
-  Palette,
-  Heart,
-  Download,
-  Shuffle,
-  Eye,
-  History,
-} from "lucide-react";
 
 const Colors = () => {
   const [color, setColor] = useState("#3B82F6");
   const [inputValue, setInputValue] = useState("");
-  const [favorites, setFavorites] = useState([]);
-  const [colorHistory, setColorHistory] = useState([]);
+  const [favorites, setFavorites] = useState(() => {
+    const saved = localStorage.getItem("colorStudioFavorites");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [colorHistory, setColorHistory] = useState(() => {
+    const saved = localStorage.getItem("colorStudioHistory");
+    return saved ? JSON.parse(saved) : [];
+  });
   const [showColorInfo, setShowColorInfo] = useState(false);
   const [copied, setCopied] = useState(false);
   const [gradientMode, setGradientMode] = useState(false);
   const [secondColor, setSecondColor] = useState("#EC4899");
+
+  // Save to localStorage whenever favorites or history changes
+  useEffect(() => {
+    localStorage.setItem("colorStudioFavorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem("colorStudioHistory", JSON.stringify(colorHistory));
+  }, [colorHistory]);
 
   // Predefined color palettes
   const colorPalettes = {
@@ -163,8 +169,7 @@ const Colors = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-white mb-2 flex items-center justify-center gap-3">
-            <Palette className="w-10 h-10" />
-            Advanced Color Studio
+            🎨 Advanced Color Studio
           </h1>
           <p className="text-gray-300">
             Professional color picker with advanced features
@@ -193,32 +198,28 @@ const Colors = () => {
               onClick={() => copyToClipboard(color)}
               className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
-              <Copy className="w-4 h-4" />
-              {copied ? "Copied!" : "Copy"}
+              📋 {copied ? "Copied!" : "Copy"}
             </button>
 
             <button
               onClick={addToFavorites}
               className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
-              <Heart className="w-4 h-4" />
-              Favorite
+              ❤️ Favorite
             </button>
 
             <button
               onClick={gradientMode ? randomizeGradient : randomizeColor}
               className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
-              <Shuffle className="w-4 h-4" />
-              Random
+              🎲 Random
             </button>
 
             <button
               onClick={() => setShowColorInfo(!showColorInfo)}
               className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
-              <Eye className="w-4 h-4" />
-              Info
+              👁️ Info
             </button>
 
             <button
@@ -229,7 +230,7 @@ const Colors = () => {
                   : "bg-gray-500 hover:bg-gray-600"
               }`}
             >
-              Gradient {gradientMode ? "ON" : "OFF"}
+              🌈 Gradient {gradientMode ? "ON" : "OFF"}
             </button>
           </div>
         </div>
@@ -289,7 +290,7 @@ const Colors = () => {
         {showColorInfo && colorInfo && (
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-white/20">
             <h3 className="text-xl font-bold text-white mb-4">
-              Color Information
+              🔍 Color Information
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white/5 rounded-lg p-3">
@@ -318,7 +319,9 @@ const Colors = () => {
 
         {/* Color Palettes */}
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-white/20">
-          <h3 className="text-xl font-bold text-white mb-4">Color Palettes</h3>
+          <h3 className="text-xl font-bold text-white mb-4">
+            🎨 Color Palettes
+          </h3>
           <div className="space-y-4">
             {Object.entries(colorPalettes).map(([name, colors]) => (
               <div key={name} className="flex items-center gap-3">
@@ -349,8 +352,7 @@ const Colors = () => {
           {/* Favorites */}
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <Heart className="w-5 h-5" />
-              Favorites ({favorites.length})
+              ❤️ Favorites ({favorites.length})
             </h3>
             <div className="flex flex-wrap gap-2">
               {favorites.map((fav, idx) => (
@@ -383,8 +385,7 @@ const Colors = () => {
           {/* History */}
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <History className="w-5 h-5" />
-              Recent Colors
+              📚 Recent Colors
             </h3>
             <div className="flex flex-wrap gap-2">
               {colorHistory.map((histColor, idx) => (
